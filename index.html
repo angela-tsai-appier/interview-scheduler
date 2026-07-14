@@ -1,152 +1,137 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AEO 訪談時段選擇 / AEO Interview Scheduler</title>
+<title>訪談時段選擇 | Interview Time Slots</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a1a; padding: 2rem 1rem; }
-  .container { max-width: 560px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 2rem; border: 1px solid #e5e5e2; }
-  .header { border-bottom: 1px solid #e5e5e2; padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
-  .title { font-size: 20px; font-weight: 500; margin-bottom: 6px; }
-  .subtitle { font-size: 13px; color: #666; margin-bottom: 12px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 12px; }
-  .meta-item { display: flex; align-items: center; gap: 5px; font-size: 13px; color: #555; }
-  .meta-item svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; }
-  .day-group { margin-bottom: 1.25rem; }
-  .day-label { font-size: 12px; font-weight: 500; color: #888; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px; }
-  .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
-  .slot { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 12px 16px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 10px; user-select: none; }
-  .slot:hover { border-color: #999; background: #f9f9f8; }
-  .slot.selected { border: 2px solid #185FA5; background: #EBF3FC; }
-  .slot-time { font-size: 15px; font-weight: 500; color: #1a1a1a; }
-  .slot.selected .slot-time { color: #185FA5; }
-  .check { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #ccc; margin-left: auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
-  .slot.selected .check { background: #185FA5; border-color: #185FA5; }
-  .check svg { display: none; width: 10px; height: 10px; stroke: white; fill: none; stroke-width: 2.5; }
-  .slot.selected .check svg { display: block; }
-  .submit-area { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #e5e5e2; }
-  .submit-btn { background: #185FA5; color: white; border: none; border-radius: 10px; padding: 11px 28px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.15s; }
-  .submit-btn:hover { background: #0C447C; }
-  .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
-  .hint { font-size: 13px; color: #888; margin-top: 8px; }
-  .success { display: none; text-align: center; padding: 2rem; }
-  .success-icon { font-size: 40px; margin-bottom: 12px; }
-  .success h2 { font-size: 18px; font-weight: 500; margin-bottom: 8px; }
-  .success p { font-size: 14px; color: #555; line-height: 1.6; }
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#52606d;
+    --ground:#f7f8f6;
+    --card:#ffffff;
+    --line:#dce1dc;
+    --accent:#0f6b54;
+    --accent-soft:#e3efe9;
+    --accent-ink:#0b4a3b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ground);color:var(--ink);font-family:"Segoe UI","Noto Sans TC","PingFang TC",system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:640px;margin:0 auto;padding:48px 20px 64px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px}
+  h1{font-size:clamp(24px,4vw,30px);line-height:1.3;text-wrap:balance;margin-bottom:4px}
+  .sub-en{color:var(--ink-soft);font-size:15px;margin-bottom:24px}
+  .meta{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:28px;display:grid;gap:8px}
+  .meta-row{display:flex;gap:12px;font-size:14px}
+  .meta-row dt{flex:0 0 128px;color:var(--ink-soft)}
+  .meta-row dd{font-weight:500}
+  .hint{font-size:14px;color:var(--ink-soft);margin-bottom:20px}
+  .hint strong{color:var(--accent-ink)}
+  .day{margin-bottom:22px}
+  .day-label{font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--accent-ink);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .slots{display:flex;flex-wrap:wrap;gap:10px}
+  .slot{position:relative}
+  .slot input{position:absolute;opacity:0;inset:0;cursor:pointer}
+  .slot label{display:inline-block;padding:10px 18px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-size:15px;font-variant-numeric:tabular-nums;cursor:pointer;transition:border-color .15s,background .15s}
+  .slot input:checked + label{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+  .slot input:focus-visible + label{outline:2px solid var(--accent);outline-offset:2px}
+  .footer{margin-top:32px;display:flex;flex-direction:column;gap:12px}
+  .count{font-size:14px;color:var(--ink-soft)}
+  button.submit{align-self:flex-start;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:12px 28px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+  button.submit:disabled{background:#9fb3ab;cursor:not-allowed}
+  button.submit:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+  .done{display:none;background:var(--card);border:1.5px solid var(--accent);border-radius:10px;padding:28px;margin-top:8px}
+  .done h2{font-size:20px;color:var(--accent-ink);margin-bottom:8px}
+  .done p{font-size:15px;color:var(--ink-soft)}
+  .done .picked{margin:14px 0;padding-left:1.2em}
+  .done .picked li{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}
+  .done a.mail{display:inline-block;margin-top:8px;color:var(--accent);font-weight:600}
+  @media (prefers-reduced-motion:no-preference){
+    .slot label:hover{border-color:var(--accent)}
+  }
 </style>
-</head>
-<body>
-<div class="container">
-  <div class="header">
-    <p class="title">AEO 使用者訪談&nbsp;/&nbsp;AEO User Interview</p>
-    <p class="subtitle">請選擇 1–3 個方便的時段 &nbsp;/&nbsp; Please select 1–3 preferred time slots</p>
-    <div class="meta">
-      <span class="meta-item">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        60 分鐘 / 60 min
-      </span>
-      <span class="meta-item">
-        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Angela, Ammy
-      </span>
-      <span class="meta-item">
-        <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-        Google Meet
-      </span>
-      <span class="meta-item">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        Asia/Taipei (UTC+8)
-      </span>
-    </div>
-  </div>
 
-  <div id="form-area">
-    <div class="day-group">
-      <div class="day-label">週四 Thu &nbsp;6/25</div>
+<div class="wrap">
+  <p class="eyebrow">Appier User Research</p>
+  <h1>Marketing Agent 使用者訪談 — 時段選擇</h1>
+  <p class="sub-en">Marketing Agent User Interview — Pick your preferred time slots</p>
+
+  <dl class="meta">
+    <div class="meta-row"><dt>訪談主題 Topic</dt><dd>Marketing Agent 使用者訪談 / User Interview</dd></div>
+    <div class="meta-row"><dt>時長 Duration</dt><dd>60 分鐘 / 60 minutes</dd></div>
+    <div class="meta-row"><dt>方式 Format</dt><dd>Google Meet 線上視訊 / Online video call</dd></div>
+    <div class="meta-row"><dt>參與者 Hosts</dt><dd>Appier 產品經理、使用者研究員、設計師 / Product Manager, UX Researcher, Designer</dd></div>
+    <div class="meta-row"><dt>時區 Time zone</dt><dd>Asia/Taipei (UTC+8)</dd></div>
+  </dl>
+
+  <p class="hint">請勾選 <strong>1–3 個</strong>您方便的時段，我們將依此確認訪談時間。<br>Please select <strong>1–3</strong> preferred slots below. We will confirm the final time by email.</p>
+
+  <form id="picker">
+    <div class="day">
+      <div class="day-label">週三 7/22 · Wed, Jul 22</div>
       <div class="slots">
-        <div class="slot" data-time="2026-06-25T12:00" onclick="toggle(this)">
-          <span class="slot-time">12:00</span>
-          <span class="check"><svg viewBox="0 0 12 12"><polyline points="1.5,6 5,9.5 10.5,2.5"/></svg></span>
-        </div>
-        <div class="slot" data-time="2026-06-25T17:00" onclick="toggle(this)">
-          <span class="slot-time">17:00</span>
-          <span class="check"><svg viewBox="0 0 12 12"><polyline points="1.5,6 5,9.5 10.5,2.5"/></svg></span>
-        </div>
+        <span class="slot"><input type="checkbox" id="s7" value="7/22 (週三 Wed) 10:00–11:00"><label for="s7">10:00–11:00</label></span>
+        <span class="slot"><input type="checkbox" id="s9" value="7/22 (週三 Wed) 13:00–14:00"><label for="s9">13:00–14:00</label></span>
+      </div>
+    </div>
+    <div class="day">
+      <div class="day-label">週四 7/23 · Thu, Jul 23</div>
+      <div class="slots">
+        <span class="slot"><input type="checkbox" id="s10" value="7/23 (週四 Thu) 17:00–18:00"><label for="s10">17:00–18:00</label></span>
+      </div>
+    </div>
+    <div class="day">
+      <div class="day-label">週五 7/24 · Fri, Jul 24</div>
+      <div class="slots">
+        <span class="slot"><input type="checkbox" id="s11" value="7/24 (週五 Fri) 13:00–14:00"><label for="s11">13:00–14:00</label></span>
+        <span class="slot"><input type="checkbox" id="s12" value="7/24 (週五 Fri) 15:00–16:00"><label for="s12">15:00–16:00</label></span>
+        <span class="slot"><input type="checkbox" id="s13" value="7/24 (週五 Fri) 16:00–17:00"><label for="s13">16:00–17:00</label></span>
       </div>
     </div>
 
-    <div class="day-group">
-      <div class="day-label">週五 Fri &nbsp;6/26</div>
-      <div class="slots">
-        <div class="slot" data-time="2026-06-26T11:00" onclick="toggle(this)">
-          <span class="slot-time">11:00</span>
-          <span class="check"><svg viewBox="0 0 12 12"><polyline points="1.5,6 5,9.5 10.5,2.5"/></svg></span>
-        </div>
-        <div class="slot" data-time="2026-06-26T14:00" onclick="toggle(this)">
-          <span class="slot-time">14:00</span>
-          <span class="check"><svg viewBox="0 0 12 12"><polyline points="1.5,6 5,9.5 10.5,2.5"/></svg></span>
-        </div>
-      </div>
+    <div class="footer">
+      <p class="count" id="count">已選 0 / 3 · Selected 0 of 3</p>
+      <button type="submit" class="submit" id="submitBtn" disabled>確認送出 · Submit</button>
     </div>
+  </form>
 
-    <div class="day-group">
-      <div class="day-label">週一 Mon &nbsp;6/29</div>
-      <div class="slots">
-        <div class="slot" data-time="2026-06-29T11:00" onclick="toggle(this)">
-          <span class="slot-time">11:00</span>
-          <span class="check"><svg viewBox="0 0 12 12"><polyline points="1.5,6 5,9.5 10.5,2.5"/></svg></span>
-        </div>
-        <div class="slot" data-time="2026-06-29T15:00" onclick="toggle(this)">
-          <span class="slot-time">15:00</span>
-          <span class="check"><svg viewBox="0 0 12 12"><polyline points="1.5,6 5,9.5 10.5,2.5"/></svg></span>
-        </div>
-        <div class="slot" data-time="2026-06-29T17:00" onclick="toggle(this)">
-          <span class="slot-time">17:00</span>
-          <span class="check"><svg viewBox="0 0 12 12"><polyline points="1.5,6 5,9.5 10.5,2.5"/></svg></span>
-        </div>
-      </div>
-    </div>
-
-    <div class="submit-area">
-      <button class="submit-btn" id="submit-btn" disabled onclick="handleSubmit()">送出偏好時段 / Submit preferences</button>
-      <p class="hint" id="hint-msg">請至少選擇一個時段 &nbsp;/&nbsp; Please select at least one time slot</p>
-    </div>
-  </div>
-
-  <div class="success" id="success-msg">
-    <div class="success-icon">✅</div>
-    <h2>感謝您的選擇！<br>Thank you!</h2>
-    <p>我們將盡快確認時段並寄送確認信。<br>We will confirm your selected time(s) and send a confirmation email shortly.</p>
+  <div class="done" id="done" role="status">
+    <h2>感謝您的選擇！ Thank you!</h2>
+    <p>您選擇的時段如下（Asia/Taipei）：<br>Your selected slots (Asia/Taipei):</p>
+    <ul class="picked" id="picked"></ul>
+    <p>我們將盡快確認並寄送確認信。<br>We will confirm the final time and send you a calendar invitation shortly.</p>
+    <a class="mail" id="mailLink" href="#">📧 點此回信告知我們您的選擇 · Click to email us your selection</a>
   </div>
 </div>
 
 <script>
-const selected = new Set();
+  var form = document.getElementById('picker');
+  var boxes = Array.prototype.slice.call(form.querySelectorAll('input[type=checkbox]'));
+  var count = document.getElementById('count');
+  var btn = document.getElementById('submitBtn');
 
-function toggle(el) {
-  const t = el.dataset.time;
-  if (selected.has(t)) {
-    selected.delete(t);
-    el.classList.remove('selected');
-  } else {
-    if (selected.size >= 3) return;
-    selected.add(t);
-    el.classList.add('selected');
-  }
-  const btn = document.getElementById('submit-btn');
-  const hint = document.getElementById('hint-msg');
-  btn.disabled = selected.size === 0;
-  hint.textContent = selected.size > 0
-    ? `已選擇 ${selected.size} 個時段 / ${selected.size} slot(s) selected`
-    : '請至少選擇一個時段 / Please select at least one time slot';
-}
+  function selected(){ return boxes.filter(function(b){ return b.checked; }); }
 
-function handleSubmit() {
-  document.getElementById('form-area').style.display = 'none';
-  document.getElementById('success-msg').style.display = 'block';
-}
+  boxes.forEach(function(b){
+    b.addEventListener('change', function(){
+      var n = selected().length;
+      if (n > 3) { b.checked = false; n = 3; }
+      count.textContent = '已選 ' + n + ' / 3 · Selected ' + n + ' of 3';
+      btn.disabled = n === 0;
+    });
+  });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var picks = selected().map(function(b){ return b.value; });
+    if (!picks.length) return;
+    var ul = document.getElementById('picked');
+    ul.innerHTML = '';
+    picks.forEach(function(p){
+      var li = document.createElement('li');
+      li.textContent = p;
+      ul.appendChild(li);
+    });
+    var subject = encodeURIComponent('[Interview] Marketing Agent 訪談時段選擇 / My preferred time slots');
+    var body = encodeURIComponent('您好 Angela,\n\n我方便的訪談時段如下 (Asia/Taipei):\nMy preferred slots are:\n\n- ' + picks.join('\n- ') + '\n\n謝謝! Thank you!');
+    document.getElementById('mailLink').href = 'mailto:angela.tsai@appier.com?subject=' + subject + '&body=' + body;
+    form.style.display = 'none';
+    document.getElementById('done').style.display = 'block';
+    document.getElementById('done').scrollIntoView({behavior:'smooth'});
+  });
 </script>
-</body>
-</html>
