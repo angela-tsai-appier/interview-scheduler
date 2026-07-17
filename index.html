@@ -68,22 +68,47 @@
     <div class="day">
       <div class="day-label">週三 7/22 · Wed, Jul 22</div>
       <div class="slots">
-        <span class="slot"><input type="checkbox" id="s7" value="7/22 (週三 Wed) 10:00–11:00"><label for="s7">10:00–11:00</label></span>
-        <span class="slot"><input type="checkbox" id="s9" value="7/22 (週三 Wed) 13:00–14:00"><label for="s9">13:00–14:00</label></span>
+        <span class="slot"><input type="checkbox" id="s1" value="7/22 (週三 Wed) 10:00–11:00"><label for="s1">10:00–11:00</label></span>
+        <span class="slot"><input type="checkbox" id="s2" value="7/22 (週三 Wed) 13:30–14:30"><label for="s2">13:30–14:30</label></span>
       </div>
     </div>
     <div class="day">
       <div class="day-label">週四 7/23 · Thu, Jul 23</div>
       <div class="slots">
-        <span class="slot"><input type="checkbox" id="s10" value="7/23 (週四 Thu) 17:00–18:00"><label for="s10">17:00–18:00</label></span>
+        <span class="slot"><input type="checkbox" id="s3" value="7/23 (週四 Thu) 17:00–18:00"><label for="s3">17:00–18:00</label></span>
       </div>
     </div>
     <div class="day">
       <div class="day-label">週五 7/24 · Fri, Jul 24</div>
       <div class="slots">
-        <span class="slot"><input type="checkbox" id="s11" value="7/24 (週五 Fri) 13:00–14:00"><label for="s11">13:00–14:00</label></span>
-        <span class="slot"><input type="checkbox" id="s12" value="7/24 (週五 Fri) 15:00–16:00"><label for="s12">15:00–16:00</label></span>
-        <span class="slot"><input type="checkbox" id="s13" value="7/24 (週五 Fri) 16:00–17:00"><label for="s13">16:00–17:00</label></span>
+        <span class="slot"><input type="checkbox" id="s5" value="7/24 (週五 Fri) 16:00–17:00"><label for="s5">16:00–17:00</label></span>
+      </div>
+    </div>
+    <div class="day">
+      <div class="day-label">週一 7/27 · Mon, Jul 27</div>
+      <div class="slots">
+        <span class="slot"><input type="checkbox" id="s6" value="7/27 (週一 Mon) 17:00–18:00"><label for="s6">17:00–18:00</label></span>
+      </div>
+    </div>
+    <div class="day">
+      <div class="day-label">週二 7/28 · Tue, Jul 28</div>
+      <div class="slots">
+        <span class="slot"><input type="checkbox" id="s7" value="7/28 (週二 Tue) 13:30–14:30"><label for="s7">13:30–14:30</label></span>
+      </div>
+    </div>
+    <div class="day">
+      <div class="day-label">週三 7/29 · Wed, Jul 29</div>
+      <div class="slots">
+        <span class="slot"><input type="checkbox" id="s8" value="7/29 (週三 Wed) 10:00–11:00"><label for="s8">10:00–11:00</label></span>
+        <span class="slot"><input type="checkbox" id="s9" value="7/29 (週三 Wed) 14:00–15:00"><label for="s9">14:00–15:00</label></span>
+        <span class="slot"><input type="checkbox" id="s10" value="7/29 (週三 Wed) 17:00–18:00"><label for="s10">17:00–18:00</label></span>
+      </div>
+    </div>
+    <div class="day">
+      <div class="day-label">週四 7/30 · Thu, Jul 30</div>
+      <div class="slots">
+        <span class="slot"><input type="checkbox" id="s11" value="7/30 (週四 Thu) 14:00–15:00"><label for="s11">14:00–15:00</label></span>
+        <span class="slot"><input type="checkbox" id="s12" value="7/30 (週四 Thu) 15:00–16:00"><label for="s12">15:00–16:00</label></span>
       </div>
     </div>
 
@@ -95,6 +120,11 @@
     <div class="name-field">
       <label for="clientCompany">公司名稱（必填） · Company (required)</label>
       <input type="text" id="clientCompany" autocomplete="organization" placeholder="請輸入公司名稱 / Enter your company name">
+    </div>
+
+    <div class="name-field">
+      <label for="clientEmail">Email（必填） · Email (required)</label>
+      <input type="email" id="clientEmail" autocomplete="email" placeholder="name@company.com">
     </div>
 
     <div class="footer">
@@ -120,13 +150,16 @@
   var btn = document.getElementById('submitBtn');
   var nameInput = document.getElementById('clientName');
   var companyInput = document.getElementById('clientCompany');
+  var emailInput = document.getElementById('clientEmail');
 
   function selected(){ return boxes.filter(function(b){ return b.checked; }); }
+
+  function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
 
   function refresh(){
     var n = selected().length;
     count.textContent = '已選 ' + n + ' / 3 · Selected ' + n + ' of 3';
-    btn.disabled = n === 0 || !nameInput.value.trim() || !companyInput.value.trim();
+    btn.disabled = n === 0 || !nameInput.value.trim() || !companyInput.value.trim() || !validEmail(emailInput.value.trim());
   }
 
   boxes.forEach(function(b){
@@ -137,13 +170,15 @@
   });
   nameInput.addEventListener('input', refresh);
   companyInput.addEventListener('input', refresh);
+  emailInput.addEventListener('input', refresh);
 
   form.addEventListener('submit', function(e){
     e.preventDefault();
     var picks = selected().map(function(b){ return b.value; });
     var name = nameInput.value.trim();
     var company = companyInput.value.trim();
-    if (!picks.length || !name || !company) return;
+    var email = emailInput.value.trim();
+    if (!picks.length || !name || !company || !validEmail(email)) return;
 
     btn.disabled = true;
     btn.textContent = '送出中… · Submitting…';
@@ -152,7 +187,7 @@
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ name: name, company: company, slots: picks })
+      body: JSON.stringify({ name: name, company: company, email: email, slots: picks })
     }).then(function(){
       var ul = document.getElementById('picked');
       ul.innerHTML = '';
